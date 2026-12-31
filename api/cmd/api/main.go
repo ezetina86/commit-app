@@ -237,6 +237,25 @@ func newRouter(svc *service.HabitService) http.Handler {
 				json.NewEncoder(w).Encode(insights)
 			})
 
+			r.Get("/recap", func(w http.ResponseWriter, r *http.Request) {
+				year := 2026
+				if yearStr := r.URL.Query().Get("year"); yearStr != "" {
+					parsed, err := strconv.Atoi(yearStr)
+					if err != nil || parsed < 2000 || parsed > 2100 {
+						http.Error(w, "invalid year parameter", http.StatusBadRequest)
+						return
+					}
+					year = parsed
+				}
+				recap, err := svc.GenerateRecap(r.Context(), year)
+				if err != nil {
+					http.Error(w, err.Error(), http.StatusInternalServerError)
+					return
+				}
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(recap)
+			})
+
 			r.Get("/habits", func(w http.ResponseWriter, r *http.Request) {
 				includeArchived := r.URL.Query().Get("archived") == "true"
 				habits, err := svc.ListHabits(r.Context(), includeArchived)

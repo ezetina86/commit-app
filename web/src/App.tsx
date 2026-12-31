@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { HabitGrid, type CompletionData } from './components/habit-grid';
 import { BackgroundParticles } from './components/background-particles';
 import { InsightsPanel, type Insight } from './components/insights-panel';
+import { RecapModal } from './components/recap-modal';
 import { QuoteBanner } from './components/quote-banner';
 import { Toast } from './components/toast';
 import { BloodPressureSection, type BloodPressureReading } from './components/blood-pressure-section';
@@ -44,6 +45,7 @@ function App({ onLogout }: { onLogout?: () => void } = {}) {
   const [editUnit, setEditUnit] = useState('');
   const [editTagsStr, setEditTagsStr] = useState('');
   const [showInsights, setShowInsights] = useState(false);
+  const [showRecap, setShowRecap] = useState(false);
   const [activeTagFilter, setActiveTagFilter] = useState<string | null>(null);
   const [addError, setAddError] = useState('');
   const [showArchived, setShowArchived] = useState(false);
@@ -515,6 +517,14 @@ function App({ onLogout }: { onLogout?: () => void } = {}) {
         </div>
         <div className="pointer-events-auto flex items-center gap-2">
           <button
+            onClick={() => setShowRecap(true)}
+            className="recap-glow-pulse cursor-pointer font-mono text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-sm border border-accent-4/60 bg-accent-4/10 text-accent-4 hover:bg-accent-4 hover:text-background transition-colors"
+            aria-label="Open 2026 Recap"
+            title="View your 2026 Recap"
+          >
+            [2026 RECAP]
+          </button>
+          <button
             onClick={() => setShowInsights(!showInsights)}
             className={`cursor-pointer font-mono text-xs px-3 py-1.5 rounded-sm border transition-colors ${showInsights ? 'bg-accent-4 text-background border-accent-4' : 'bg-surface border-white/10 text-text-secondary hover:text-text-primary hover:border-white/30'}`}
             aria-label="Toggle insights panel"
@@ -883,6 +893,11 @@ function App({ onLogout }: { onLogout?: () => void } = {}) {
           <div className="fixed bottom-4 right-4 z-40 w-full max-w-sm shadow-2xl">
             <InsightsPanel insights={insights} onClose={() => setShowInsights(false)} />
           </div>
+        )}
+
+        {/* 2026 Recap Full-Screen Story Modal */}
+        {showRecap && (
+          <RecapModal initialYear={2026} onClose={() => setShowRecap(false)} />
         )}
       </main>
       </div>
