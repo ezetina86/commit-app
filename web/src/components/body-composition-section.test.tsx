@@ -445,7 +445,7 @@ describe('BodyCompositionSection', () => {
 
   it('W/H ratio shows dash when circumference reading has no hip value', () => {
     const profile: UserProfile = { height_cm: 178 };
-    const circNoHip: CircumferenceReading = { id: '1', abdomen: 90, biceps: 38, quads: 58, notes: '', recorded_at: '2026-08-01T12:00:00Z' };
+    const circNoHip: CircumferenceReading = { id: '1', abdomen: 90, biceps: 38, quads: 58, notes: '', recorded_at: daysAgo(1) };
     render(<BodyCompositionSection {...defaultProps} userProfile={profile} circumferenceReadings={[circNoHip]} />);
     expect(screen.getAllByText('—').length).toBeGreaterThan(0);
   });
@@ -453,7 +453,7 @@ describe('BodyCompositionSection', () => {
   // ── Sparkline grid ────────────────────────────────────────────────────────
 
   it('renders all 7 sparkline card labels', () => {
-    const reading: CircumferenceReading = { id: '1', abdomen: 90, biceps: 38, quads: 58, neck: 38, hip: 100, chest: 100, calf: 38, notes: '', recorded_at: '2026-08-01T12:00:00Z' };
+    const reading: CircumferenceReading = { id: '1', abdomen: 90, biceps: 38, quads: 58, neck: 38, hip: 100, chest: 100, calf: 38, notes: '', recorded_at: daysAgo(1) };
     render(<BodyCompositionSection {...defaultProps} circumferenceReadings={[reading]} />);
     expect(screen.getByText('Abdomen')).toBeTruthy();
     expect(screen.getByText('Hip')).toBeTruthy();

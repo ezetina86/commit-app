@@ -13,9 +13,12 @@ type mockHabitRepository struct {
 	habits                []*models.Habit
 	completions           map[string][]models.CompletionData
 	bpReadings            []*models.BloodPressureReading
+	eloReadings           []*models.EloReading
 	stepsReadings         []*models.StepsReading
 	weightReadings        []*models.WeightReading
 	circumferenceReadings []*models.CircumferenceReading
+	bodyFatReadings       []*models.BodyFatReading
+	settings              map[string]string
 }
 
 func (m *mockHabitRepository) CreateHabit(ctx context.Context, name string, measureUnit string, tags []string, offset int, habitType string) (*models.Habit, error) {
@@ -87,7 +90,10 @@ func (m *mockHabitRepository) CreateEloReading(ctx context.Context, platform str
 	return &models.EloReading{ID: "mock-elo-id", Platform: platform, Rating: rating, Notes: notes, RecordedAt: recordedAt}, nil
 }
 func (m *mockHabitRepository) ListEloReadings(ctx context.Context) ([]*models.EloReading, error) {
-	return []*models.EloReading{}, nil
+	if m.eloReadings == nil {
+		return []*models.EloReading{}, nil
+	}
+	return m.eloReadings, nil
 }
 func (m *mockHabitRepository) DeleteEloReading(ctx context.Context, id string) error {
 	return nil
@@ -162,12 +168,20 @@ func (m *mockHabitRepository) CreateBodyFatReading(ctx context.Context, bodyFatP
 	return &models.BodyFatReading{}, nil
 }
 func (m *mockHabitRepository) ListBodyFatReadings(ctx context.Context) ([]*models.BodyFatReading, error) {
-	return []*models.BodyFatReading{}, nil
+	if m.bodyFatReadings == nil {
+		return []*models.BodyFatReading{}, nil
+	}
+	return m.bodyFatReadings, nil
 }
 func (m *mockHabitRepository) DeleteBodyFatReading(ctx context.Context, id string) error {
 	return nil
 }
 func (m *mockHabitRepository) GetSetting(ctx context.Context, key string) (string, error) {
+	if m.settings != nil {
+		if v, ok := m.settings[key]; ok {
+			return v, nil
+		}
+	}
 	return "", errors.New("record not found")
 }
 func (m *mockHabitRepository) SetSetting(ctx context.Context, key, value string) error {

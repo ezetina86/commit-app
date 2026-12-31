@@ -31,6 +31,28 @@ const mockInsights = [
   { habit_id: '1', habit_name: 'Read', count: 10, message: "You crushed 10 pages of 'Read'!" },
 ];
 
+const mockRecap = {
+  year: 2026,
+  available_years: [2026],
+  has_data: true,
+  overview: {
+    total_check_ins: 10,
+    active_days: 7,
+    total_habits_tracked: 2,
+    total_domain_logs: 10,
+    daily_intensity: { '2026-01-01': 1 },
+  },
+  top_habits: [],
+  archetype: {
+    code: 'THE_STEADY_SIGNAL',
+    title: 'The Steady Signal',
+    subtitle: 'Clean execution built momentum.',
+    rarity: 'RARE // SIGNAL',
+    traits: ['Consistent'],
+  },
+  awards: [],
+};
+
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn());
   (fetch as Mock).mockImplementation((url: string) => {
@@ -39,6 +61,9 @@ beforeEach(() => {
     }
     if (url.includes('/api/insights')) {
       return Promise.resolve({ ok: true, json: async () => mockInsights });
+    }
+    if (url.includes('/api/recap')) {
+      return Promise.resolve({ ok: true, json: async () => mockRecap });
     }
     if (url.includes('/api/quote')) {
       return Promise.resolve({
@@ -517,5 +542,19 @@ describe('App — Logout', () => {
       expect(fetch).toHaveBeenCalledWith('/api/auth/logout', { method: 'POST' });
       expect(onLogout).toHaveBeenCalledOnce();
     });
+  });
+});
+
+describe('App — 2026 Recap trigger', () => {
+  it('opens and closes the 2026 Recap modal from the header button', async () => {
+    render(<App />);
+    const btn = await screen.findByRole('button', { name: /open 2026 recap/i });
+    fireEvent.click(btn);
+
+    expect(await screen.findByRole('dialog', { name: /commit year recap/i })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /start recap/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /close recap/i }));
+    expect(screen.queryByRole('dialog', { name: /commit year recap/i })).toBeNull();
   });
 });
